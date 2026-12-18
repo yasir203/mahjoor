@@ -1,29 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
     <title>Memory Game</title>
-    <script src="script1.js" charset="UTF-8"></script>
+    <script src="script1.js" defer></script>
     <link href="style1.css" rel="stylesheet" type="text/css" />
   </head>
   <body>
     <header>
       <h1>MEMORY GAME - 101</h1>
     </header>
-    <div class="grid" id="board"></div>
-    <div id="animation">""
-      <div class="score">
-        SCORE:<span id="result"></span><br /><br /><br />
-        TIME LEFT
-        <div id="timer"></div>
+    <main>
+      <div class="level" role="group" aria-label="Choose level">
+        <button type="button" id="easy">Easy</button>
+        <button type="button" id="medium">Medium</button>
+        <button type="button" id="hard">Hard</button>
       </div>
-    </div>
-    <div class="level">
-      Choose Level --- <br />
-      <button type="button" onclick="countdown(71);game();">Easy</button><br />
-      <button type="button" onclick="countdown(51);game();">Medium</button
-      ><br />
-      <button type="button" onclick="countdown(41);game();">Hard</button><br />
-    </div>
+      <div class="score">
+        <span>Score: <span id="result">0</span> / 8</span>
+        <span>Time left: <span id="timer" role="timer">--</span></span>
+      </div>
+      <p id="message" role="status">Choose a level to start.</p>
+      <div class="grid" id="board"></div>
+    </main>
   </body>
 </html>
