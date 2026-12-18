@@ -33,7 +33,7 @@ function game(t, { mode = "classic", level = "easy", storage = new Map() } = {})
   const elements = Object.fromEntries(
     [...html.matchAll(/id="([^"]+)"/g)].map(([, id]) => [id, element()])
   );
-  vm.runInNewContext(script, {
+  const context = {
     document, Date, window: {},
     localStorage: {
       getItem: key => storage.get(key),
@@ -43,7 +43,8 @@ function game(t, { mode = "classic", level = "easy", storage = new Map() } = {})
     Math: Object.assign(Object.create(Math), { random: () => 0.999 }),
     performance: { now: () => Date.now() },
     setTimeout, clearTimeout,
-  });
+  };
+  vm.runInNewContext(script, context);
   if (mode) {
     elements[mode].click();
     if (mode === "classic") elements[level].click();
@@ -52,8 +53,28 @@ function game(t, { mode = "classic", level = "easy", storage = new Map() } = {})
   const cards = elements.board.children;
   const flip = (...indexes) => indexes.forEach(i => cards[i].click());
   const pair = i => flip(i, i + 8);
-  return { ...elements, document, cards, pair, flip, tick: ms => t.mock.timers.tick(ms) };
+  return { ...elements, document, cards, pair, flip, back: context.handleGameBack,
+    tick: ms => t.mock.timers.tick(ms) };
 }
+
+test("Android Back pauses a round, dismisses dialogs and exits only from the menu", t => {
+  const g = game(t);
+  g.flip(0);
+  assert.equal(g.back(), true);
+  assert.equal(g.headline.textContent, "Paused");
+  g.tick(80000);
+  assert.equal(g.back(), true);
+  g.flip(8);
+  assert.equal(g.result.textContent, "1");
+  g.help.click();
+  assert.equal(g.back(), true);
+  assert.equal(g.modal.open, false);
+  g.tick(70000);
+  assert.match(g.headline.textContent, /Time/);
+  assert.equal(g.back(), true);
+  assert.equal(g.setup.hidden, false);
+  assert.equal(g.back(), false);
+});
 
 test("all styles, scripts, and images load locally without HTML insertion", t => {
   assert.match(html, /script-src 'self'/);

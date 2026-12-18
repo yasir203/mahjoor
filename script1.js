@@ -310,6 +310,14 @@ function pause(help = false) {
   else if (round && phase === "play") popup("pause", "Paused", "The clock is stopped.", "Resume");
 }
 
+// Android Back pauses play, dismisses dialogs, or returns control to the OS.
+function handleGameBack() {
+  if (phase === "menu") return false;
+  if (phase === "play") pause();
+  else closePopup(phase === "win" || phase === "loss");
+  return true;
+}
+
 function closePopup(toMenu = false) {
   modal.close();
   board.hidden = false;
@@ -369,7 +377,7 @@ onClick("sound", () => {
 });
 modal.addEventListener("cancel", event => {
   event.preventDefault();
-  closePopup(phase === "win" || phase === "loss");
+  handleGameBack();
 });
 document.addEventListener("keydown", event => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.key.toLowerCase() !== "p") return;
