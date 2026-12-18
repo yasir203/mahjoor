@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application' version '8.9.3'
+}
+
+android {
+    namespace 'com.mahjoor.pixelpairs'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.mahjoor.pixelpairs'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/game'))
+}
+
+// Use a narrow list so a build never includes the repository or developer files.
+def bundleGame = tasks.register('bundleGame', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'script1.js', 'style1.css', 'art/*.png'
+        include 'Oggy.jpg', 'Shinchan.jpg', 'doramon.jpg', 'lion.jpg'
+        include 'minion.jpg', 'jerry.jpg', 'tom.jpg', 'tweet.jpg'
+    }
+    into layout.buildDirectory.dir('generated/game')
+}
+
+tasks.named('preBuild') { dependsOn bundleGame }
